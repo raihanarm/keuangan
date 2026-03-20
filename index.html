@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Keuangan</title>
+    <meta name="theme-color" content="#0caa41">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Keuangan">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container">
+            <div class="login-logo">
+                <div class="logo-icon">K</div>
+                <h1>Keuangan</h1>
+                <p class="login-subtitle">Personal Finance Tracker</p>
+            </div>
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="Enter password">
+                </div>
+                <div id="login-error" class="error-message hidden"></div>
+                <button type="submit" class="btn btn-primary btn-full" id="login-btn">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Onboarding Screen -->
+    <div id="onboarding-screen" class="screen">
+        <!-- Step indicators -->
+        <div class="onboarding-header">
+            <div class="step-indicators">
+                <div class="step-dot active" data-step="1"></div>
+                <div class="step-dot" data-step="2"></div>
+                <div class="step-dot" data-step="3"></div>
+                <div class="step-dot" data-step="4"></div>
+                <div class="step-dot" data-step="5"></div>
+            </div>
+        </div>
+
+        <!-- Step 1: Welcome -->
+        <div id="step-1" class="onboarding-step active">
+            <div class="step-content centered">
+                <div class="welcome-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                        <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                        <path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/>
+                    </svg>
+                </div>
+                <h2>Welcome to Keuangan</h2>
+                <p>Let's set up your financial snapshot. This takes about 2 minutes.</p>
+                <p class="step-detail">We'll record your current balances as a starting point. All future transactions will be tracked from here.</p>
+                <button class="btn btn-primary btn-full" onclick="goToStep(2)">Get Started</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Cash Accounts -->
+        <div id="step-2" class="onboarding-step">
+            <div class="step-content">
+                <h2>Your Bank Accounts</h2>
+                <p>Add your bank accounts and current balances. This is your starting cash position.</p>
+
+                <div class="snapshot-date-row">
+                    <label for="snapshot-date">Snapshot Date</label>
+                    <input type="date" id="snapshot-date" class="input-date">
+                </div>
+
+                <div id="accounts-list" class="items-list"></div>
+
+                <button class="btn btn-outline btn-full" onclick="addAccountRow()">+ Add Account</button>
+
+                <div class="step-nav">
+                    <button class="btn btn-ghost" onclick="goToStep(1)">Back</button>
+                    <button class="btn btn-primary" onclick="goToStep(3)" id="accounts-next">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Credit Cards -->
+        <div id="step-3" class="onboarding-step">
+            <div class="step-content">
+                <h2>Credit Cards</h2>
+                <p>Add your credit cards and their current outstanding balances. Skip if you don't have any.</p>
+
+                <div id="cards-list" class="items-list"></div>
+
+                <button class="btn btn-outline btn-full" onclick="addCardRow()">+ Add Credit Card</button>
+
+                <div class="step-nav">
+                    <button class="btn btn-ghost" onclick="goToStep(2)">Back</button>
+                    <button class="btn btn-primary" onclick="goToStep(4)">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Investments -->
+        <div id="step-4" class="onboarding-step">
+            <div class="step-content">
+                <h2>Investments</h2>
+                <p>Add your investment accounts and current values. Skip if you don't have any.</p>
+
+                <div id="investments-list" class="items-list"></div>
+
+                <button class="btn btn-outline btn-full" onclick="addInvestmentRow()">+ Add Investment</button>
+
+                <div class="step-nav">
+                    <button class="btn btn-ghost" onclick="goToStep(3)">Back</button>
+                    <button class="btn btn-primary" onclick="goToStep(5)">Review</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: Review -->
+        <div id="step-5" class="onboarding-step">
+            <div class="step-content">
+                <h2>Review Your Setup</h2>
+                <p>Please confirm everything looks correct before we save.</p>
+
+                <div id="review-snapshot" class="review-section"></div>
+                <div id="review-accounts" class="review-section"></div>
+                <div id="review-cards" class="review-section"></div>
+                <div id="review-investments" class="review-section"></div>
+                <div id="review-summary" class="review-section review-highlight"></div>
+
+                <div id="onboarding-error" class="error-message hidden"></div>
+
+                <div class="step-nav">
+                    <button class="btn btn-ghost" onclick="goToStep(4)">Back</button>
+                    <button class="btn btn-primary" onclick="saveOnboarding()" id="save-btn">Save & Start</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboard-screen" class="screen">
+        <div class="dash-container">
+            <div class="dash-header">
+                <div class="logo-icon-sm">K</div>
+                <h1 class="dash-title">Keuangan</h1>
+                <button class="btn btn-ghost btn-sm" onclick="openHistory()">History</button>
+                <button class="btn btn-ghost btn-sm" onclick="openSettings()">Settings</button>
+            </div>
+
+            <div class="summary-cards hidden">
+                <div class="summary-card summary-card--green">
+                    <span class="summary-label">Total Cash</span>
+                    <span class="summary-value" id="dash-total-cash">--</span>
+                </div>
+                <div class="summary-card summary-card--red">
+                    <span class="summary-label">Liabilities</span>
+                    <span class="summary-value" id="dash-total-liabilities">--</span>
+                </div>
+                <div class="summary-card summary-card--accent">
+                    <span class="summary-label">Net Worth</span>
+                    <span class="summary-value" id="dash-net-worth">--</span>
+                </div>
+            </div>
+
+            <div class="dash-section hidden" id="dash-accounts-section">
+                <h3 class="dash-section-title">Bank Accounts</h3>
+                <div class="review-section" id="dash-accounts"></div>
+            </div>
+
+            <div class="dash-section hidden" id="dash-cards-section">
+                <h3 class="dash-section-title">Credit Cards</h3>
+                <div class="review-section" id="dash-cards"></div>
+            </div>
+
+            <div class="dash-section hidden" id="dash-investments-section">
+                <h3 class="dash-section-title">Investments</h3>
+                <div class="review-section" id="dash-investments"></div>
+            </div>
+
+            <div id="dash-loading" class="dash-loading">Loading...</div>
+            <div id="dash-error" class="error-message hidden"></div>
+
+            <!-- FAB -->
+            <button class="fab" onclick="openTransactionModal()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+        </div>
+
+        <!-- Transaction Modal -->
+        <div id="txn-overlay" class="modal-overlay hidden" onclick="closeTransactionModal()">
+            <div class="modal-sheet" onclick="event.stopPropagation()">
+                <div class="modal-handle"></div>
+                <h2 class="modal-title">Add Transaction</h2>
+
+                <!-- Type Toggle -->
+                <div class="txn-type-toggle">
+                    <button class="txn-type-btn active" data-type="expense" onclick="setTxnType('expense')">Expense</button>
+                    <button class="txn-type-btn" data-type="income" onclick="setTxnType('income')">Income</button>
+                    <button class="txn-type-btn" data-type="cc_payment" onclick="setTxnType('cc_payment')">CC Payment</button>
+                    <button class="txn-type-btn" data-type="transfer" onclick="setTxnType('transfer')">Transfer</button>
+                </div>
+
+                <!-- Transfer Sub-type (only for transfer) -->
+                <div class="form-group hidden" id="txn-transfer-type-group">
+                    <label>Transfer Type</label>
+                    <select id="txn-transfer-type" onchange="onTransferTypeChange()">
+                        <option value="buy_investment">Buy Investment</option>
+                        <option value="sell_investment">Sell Investment</option>
+                        <option value="cash_transfer">Cash Transfer</option>
+                    </select>
+                </div>
+
+                <!-- Amount -->
+                <div class="form-group">
+                    <label>Amount (IDR)</label>
+                    <input type="text" id="txn-amount" class="money-input txn-amount-input" inputmode="numeric" placeholder="0">
+                </div>
+
+                <!-- Category (hidden for cc_payment & transfer) -->
+                <div class="form-group" id="txn-category-group">
+                    <label>Category</label>
+                    <select id="txn-category"></select>
+                </div>
+
+                <!-- Description (hidden for cc_payment & transfer) -->
+                <div class="form-group" id="txn-description-group">
+                    <label>Description (optional)</label>
+                    <input type="text" id="txn-description" placeholder="e.g. Lunch at warung">
+                </div>
+
+                <!-- Payment Method (expense only) -->
+                <div id="txn-payment-section">
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="txn-payment-method" onchange="onPaymentMethodChange()">
+                            <option value="cash">Cash / Bank Account</option>
+                            <option value="credit_card">Credit Card</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Account (from) -->
+                <div class="form-group" id="txn-account-group">
+                    <label>Account</label>
+                    <select id="txn-account"></select>
+                </div>
+
+                <!-- To Account (cash transfer only) -->
+                <div class="form-group hidden" id="txn-to-account-group">
+                    <label>To Account</label>
+                    <select id="txn-to-account"></select>
+                </div>
+
+                <!-- Credit Card -->
+                <div class="form-group hidden" id="txn-card-group">
+                    <label>Credit Card</label>
+                    <select id="txn-card"></select>
+                </div>
+
+                <!-- Investment -->
+                <div class="form-group hidden" id="txn-investment-group">
+                    <label>Investment</label>
+                    <select id="txn-investment"></select>
+                </div>
+
+                <!-- Date -->
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="txn-date">
+                </div>
+
+                <div id="txn-error" class="error-message hidden"></div>
+
+                <button class="btn btn-primary btn-full" id="txn-save-btn" onclick="saveTransaction()">Save Transaction</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Screen -->
+    <div id="history-screen" class="screen">
+        <div class="dash-container">
+            <div class="dash-header">
+                <button class="btn btn-ghost btn-sm" onclick="closeHistory()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Back
+                </button>
+                <h1 class="dash-title" style="text-align:right;">History</h1>
+            </div>
+
+            <div id="history-month-nav" class="history-month-nav hidden">
+                <button class="btn btn-ghost btn-sm" id="history-prev-btn" onclick="changeMonth(1)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <span id="history-month-label" class="history-month-label-nav"></span>
+                <button class="btn btn-ghost btn-sm" id="history-next-btn" onclick="changeMonth(-1)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+
+            <div id="history-list"></div>
+            <div id="history-loading" class="dash-loading">Loading...</div>
+            <div id="history-empty" class="dash-loading hidden">No transactions yet.</div>
+            <div id="history-error" class="error-message hidden"></div>
+        </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settings-screen" class="screen">
+        <div class="dash-container">
+            <div class="dash-header">
+                <button class="btn btn-ghost btn-sm" onclick="closeSettings()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Back
+                </button>
+                <h1 class="dash-title" style="text-align:right;">Settings</h1>
+            </div>
+
+            <div class="settings-menu">
+                <button class="settings-menu-item" onclick="openSettingsModal('acc')">
+                    <span>Add New Account</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <button class="settings-menu-item" onclick="openSettingsModal('card')">
+                    <span>Add New Credit Card</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <button class="settings-menu-item" onclick="openSettingsModal('inv')">
+                    <span>Add New Investment</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <button class="settings-menu-item" onclick="openSettingsModal('reset')">
+                    <span>Reset Opening Balance</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <div class="settings-menu-divider"></div>
+                <button class="settings-menu-item settings-menu-item--danger" onclick="handleLogout()">
+                    <span>Sign Out</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Settings Modals -->
+        <div id="settings-modal-acc" class="modal-overlay hidden" onclick="closeSettingsModal('acc')">
+            <div class="modal-sheet" onclick="event.stopPropagation()">
+                <div class="modal-handle"></div>
+                <h2 class="modal-title">Add New Account</h2>
+                <div class="form-group">
+                    <label>Account Name</label>
+                    <div class="name-with-color">
+                        <input type="text" id="settings-acc-name" placeholder="e.g. BNI Savings">
+                        <div class="color-picker" id="settings-acc-colors"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Current Balance (IDR)</label>
+                    <input type="text" id="settings-acc-balance" class="money-input" inputmode="numeric" placeholder="0">
+                </div>
+                <div id="settings-acc-error" class="error-message hidden"></div>
+                <div id="settings-acc-success" class="success-message hidden"></div>
+                <button class="btn btn-primary btn-full" onclick="settingsAddAccount()">Add Account</button>
+            </div>
+        </div>
+
+        <div id="settings-modal-card" class="modal-overlay hidden" onclick="closeSettingsModal('card')">
+            <div class="modal-sheet" onclick="event.stopPropagation()">
+                <div class="modal-handle"></div>
+                <h2 class="modal-title">Add New Credit Card</h2>
+                <div class="form-group">
+                    <label>Card Name</label>
+                    <div class="name-with-color">
+                        <input type="text" id="settings-card-name" placeholder="e.g. Mandiri Visa">
+                        <div class="color-picker" id="settings-card-colors"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Outstanding Balance (IDR)</label>
+                    <input type="text" id="settings-card-outstanding" class="money-input" inputmode="numeric" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>Credit Limit (IDR, optional)</label>
+                    <input type="text" id="settings-card-limit" class="money-input" inputmode="numeric" placeholder="0">
+                </div>
+                <div id="settings-card-error" class="error-message hidden"></div>
+                <div id="settings-card-success" class="success-message hidden"></div>
+                <button class="btn btn-primary btn-full" onclick="settingsAddCard()">Add Credit Card</button>
+            </div>
+        </div>
+
+        <div id="settings-modal-inv" class="modal-overlay hidden" onclick="closeSettingsModal('inv')">
+            <div class="modal-sheet" onclick="event.stopPropagation()">
+                <div class="modal-handle"></div>
+                <h2 class="modal-title">Add New Investment</h2>
+                <div class="form-group">
+                    <label>Investment Name</label>
+                    <div class="name-with-color">
+                        <input type="text" id="settings-inv-name" placeholder="e.g. Reksa Dana">
+                        <div class="color-picker" id="settings-inv-colors"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Current Value (IDR)</label>
+                    <input type="text" id="settings-inv-value" class="money-input" inputmode="numeric" placeholder="0">
+                </div>
+                <div id="settings-inv-error" class="error-message hidden"></div>
+                <div id="settings-inv-success" class="success-message hidden"></div>
+                <button class="btn btn-primary btn-full" onclick="settingsAddInvestment()">Add Investment</button>
+            </div>
+        </div>
+
+        <div id="settings-modal-reset" class="modal-overlay hidden" onclick="closeSettingsModal('reset')">
+            <div class="modal-sheet" onclick="event.stopPropagation()">
+                <div class="modal-handle"></div>
+                <h2 class="modal-title">Reset Opening Balance</h2>
+                <p class="settings-desc">This will set a new snapshot date and save all current balances as the new opening balances. All existing transactions will be deleted.</p>
+                <div class="form-group">
+                    <label>New Snapshot Date</label>
+                    <input type="date" id="settings-reset-date">
+                </div>
+                <div id="settings-reset-error" class="error-message hidden"></div>
+                <div id="settings-reset-success" class="success-message hidden"></div>
+                <button class="btn btn-danger btn-full" onclick="settingsResetBalance()">Reset Opening Balance</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js');
+        }
+    </script>
+</body>
+</html>
